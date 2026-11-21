@@ -237,9 +237,12 @@ provider keys cannot be decrypted).
 - Manual dump from your machine (needs `pg_dump` 17+):
   1. Postgres service -> Settings -> Networking -> enable **TCP Proxy**
      (temporarily; it exposes the DB to the internet with its password).
-  2. Copy `DATABASE_PUBLIC_URL` from the Postgres variables, then:
+  2. Build the public URL from the Postgres variables (the template's plain
+     `postgres` image has no `DATABASE_PUBLIC_URL`; Railway adds
+     `RAILWAY_TCP_PROXY_DOMAIN`/`RAILWAY_TCP_PROXY_PORT` once the proxy is on):
 
      ```bash
+     DATABASE_PUBLIC_URL="postgresql://postgres:<POSTGRES_PASSWORD>@<RAILWAY_TCP_PROXY_DOMAIN>:<RAILWAY_TCP_PROXY_PORT>/postgres"
      pg_dump --format=custom --no-owner --file litellm-$(date +%F).dump "$DATABASE_PUBLIC_URL"
      ```
 
@@ -288,7 +291,8 @@ See `TEST.md` for the full checklist.
   proxy is MIT licensed; the `enterprise/` features are under a separate
   commercial license and are not used or enabled by this template. See the
   [upstream license](https://github.com/BerriAI/litellm/blob/main/LICENSE).
-- [Railway Postgres image](https://github.com/railwayapp-templates/postgres-ssl)
+- The official [Postgres image](https://hub.docker.com/_/postgres) (Railway
+  template; local compose uses [Railway's postgres-ssl](https://github.com/railwayapp-templates/postgres-ssl))
   and the official [Redis image](https://hub.docker.com/_/redis) (Redis 8 is
   available under RSALv2/SSPLv1/AGPLv3).
 - The files in this repository are MIT licensed (see `LICENSE`). That
