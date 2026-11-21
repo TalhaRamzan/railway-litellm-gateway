@@ -161,3 +161,13 @@ Not yet verified (needs a real run)
 - PASS (browser, 2026-11-21): `/` → `/ui/login`; login with `UI_USERNAME` / `UI_PASSWORD` → dashboard loads (`?login=success`).
 - Note: the dashboard shows a banner "Environment-credential login is enabled · Review". Upstream nudges admins to move to DB users/SSO; harmless, but mention it in README so users aren't surprised.
 - Note: the login page redirects to `PROXY_BASE_URL` host (localhost vs 127.0.0.1); on Railway `PROXY_BASE_URL` must be the public domain.
+
+## Railway deploy results (2026-11-21, Hobby plan, project created and deleted within ~5 minutes)
+- PASS: image field accepts `tag@sha256:digest` for both LiteLLM (GHCR) and Redis (Docker Hub).
+- PASS: `${{secret(...)}}`, `sk-${{secret(...)}}`, `${{Postgres.DATABASE_URL}}`, `${{Redis.RAILWAY_PRIVATE_DOMAIN}}`, `${{Redis.REDIS_PASSWORD}}` and `https://${{RAILWAY_PUBLIC_DOMAIN}}` all resolve.
+- PASS: Redis custom start command (`/bin/sh -c "exec docker-entrypoint.sh redis-server --requirepass ..."`) starts, "Ready to accept connections".
+- PASS: LiteLLM custom start command + healthcheck `/health/readiness` → deployment SUCCESS; readiness `{"status":"healthy","db":"connected"}`.
+- PASS: public domain: `/` → 307 to `https://<domain>/ui`, `/docs` 404, `/v1/models` without key 401, master key creates a virtual key, virtual key → 200, `/ui/` 200.
+- Measured RAM on Railway (idle): LiteLLM ~700 MB, Postgres ~133 MB, Redis ~8 MB → ~0.84 GB ≈ $8–9/month RAM.
+- Note: `/cache/ping` returns "Cache not initialized": expected, response caching is off; Redis is used for router/rate-limit coordination. No Redis connection errors in logs. (Not checked from inside Redis: `railway ssh` needs SSH keys on the account.)
+- Note for template composer: service settings (start command, healthcheck) set after the first deploy only apply after a redeploy; in the composer they are set before the first deploy, so this does not affect users.
