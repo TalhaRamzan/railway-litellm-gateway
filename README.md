@@ -6,8 +6,7 @@ API keys, per-key budgets, rate limits, spend tracking, fallbacks and an Admin
 UI. Runs the official [LiteLLM](https://github.com/BerriAI/litellm) proxy image
 with Railway Postgres and Redis.
 
-[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/TEMPLATE_CODE?referralCode=REFERRAL_CODE)
-<!-- TODO after publishing: replace TEMPLATE_CODE and REFERRAL_CODE. -->
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/litellm-ai-gateway-1)
 
 > **Unofficial community template.** Not affiliated with or endorsed by
 > BerriAI / LiteLLM or Railway. "LiteLLM" is used only to describe the
@@ -59,7 +58,7 @@ with Railway Postgres and Redis.
 | Service | Image | Public | Storage | Purpose |
 |---|---|---|---|---|
 | `LiteLLM` | `ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65` | Yes (HTTPS) | none (stateless) | Proxy API + Admin UI at `/ui` |
-| `Postgres` | `ghcr.io/railwayapp-templates/postgres-ssl:17.11@sha256:5e806d28c18198f933d25e79989470a47a938f465bf0634e030b416961b3463e` | No | Railway volume | Keys, users, teams, models, spend logs |
+| `Postgres` | `postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f` | No | Railway volume at `/var/lib/postgresql` | Keys, users, teams, models, spend logs |
 | `Redis` | `redis:8.6.8@sha256:8b30009c0de4fdb3fb67deb8afab050fe454e9b233c6a2c142ec34fcc51fa7f5` | No | none (in-memory, 64 MB cap) | Cross-worker/replica coordination: spend counters, budget windows, rate limits, job locks |
 
 Redis is optional while you run a single replica. If it is unreachable,
@@ -94,30 +93,39 @@ as you scale to more than one replica.
 
 ## Environment variables
 
-All are set by the template. You normally only touch them to change
-behaviour.
+The template sets only secrets and references, so it deploys with **zero
+inputs**. Every other setting has a default inside the `LiteLLM` start command
+(`${VAR:-default}`), so you can override any of them by simply adding the
+variable to the `LiteLLM` service.
 
-| Variable | Template value | Notes |
+Set by the template:
+
+| Variable | Value | Notes |
 |---|---|---|
-| `PORT` | `4000` | Listen port; the start command passes it to `--port`. |
-| `NUM_WORKERS` | `1` | Uvicorn workers. Raise only with more vCPU/RAM (each worker is another full process). |
 | `LITELLM_MASTER_KEY` | `sk-` + 48 random hex | Admin API key (`Authorization: Bearer ...`). Keep it for automation/admin only. |
 | `LITELLM_SALT_KEY` | `sk-` + 48 random hex | Encrypts stored provider keys. **Never change it** after adding models, or stored credentials become unreadable. Back it up somewhere safe. |
-| `UI_USERNAME` | `admin` | Admin UI username. |
-| `UI_PASSWORD` | 24 random chars | Admin UI password. When set, the master key is not accepted on the login form. |
+| `UI_PASSWORD` | 24 random chars | Admin UI password (username `admin`). When set, the master key is not accepted on the login form. |
 | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` | Private network URL. |
-| `STORE_MODEL_IN_DB` | `True` | Models/settings added in the UI persist in Postgres. |
 | `REDIS_HOST` | `${{Redis.RAILWAY_PRIVATE_DOMAIN}}` | |
-| `REDIS_PORT` | `6379` | |
 | `REDIS_PASSWORD` | `${{Redis.REDIS_PASSWORD}}` | |
-| `LITELLM_MODE` | `PRODUCTION` | Disables `.env` loading in the container. |
-| `LITELLM_LOG` | `ERROR` | Use `INFO` or `DEBUG` temporarily when troubleshooting. |
-| `NO_DOCS` | `True` | Hides Swagger at `/`. Remove it to bring the API docs back. |
-| `ROOT_REDIRECT_URL` | `/ui` | Domain root opens the Admin UI. |
 | `PROXY_BASE_URL` | `https://${{RAILWAY_PUBLIC_DOMAIN}}` | Used in invite links / SSO callbacks. Update it if you add a custom domain. |
 
-Redis service: `REDIS_PASSWORD` (random). Postgres service: Railway's
-standard generated variables.
+Defaults in the start command (add the variable to override):
+
+| Variable | Default | Notes |
+|---|---|---|
+| `PORT` | Railway's `8080` | The public domain targets 8080. |
+| `NUM_WORKERS` | `1` | Uvicorn workers. Raise only with more vCPU/RAM. |
+| `UI_USERNAME` | `admin` | |
+| `STORE_MODEL_IN_DB` | `True` | Models/settings added in the UI persist in Postgres. |
+| `REDIS_PORT` | `6379` | |
+| `LITELLM_MODE` | `PRODUCTION` | Disables `.env` loading in the container. |
+| `LITELLM_LOG` | `ERROR` | Use `INFO` or `DEBUG` temporarily when troubleshooting. |
+| `NO_DOCS` | `True` | Hides Swagger. Set `False` to bring the API docs back. |
+| `ROOT_REDIRECT_URL` | `/ui` | Domain root opens the Admin UI. |
+
+Redis service: `REDIS_PASSWORD` (random). Postgres service:
+`POSTGRES_PASSWORD` (random) and `DATABASE_URL`.
 
 Provider keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, ...) can also be set
 as variables on the `LiteLLM` service and referenced from the UI as

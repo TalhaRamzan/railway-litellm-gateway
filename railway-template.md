@@ -6,6 +6,20 @@ Follow it top to bottom; every value below is meant to be copied exactly.
 
 Last verified: 2026-11-21 (image digests checked against the registries on that date).
 
+> **Published template:** https://railway.com/deploy/litellm-ai-gateway-1 (code `litellm-ai-gateway-1`, published 2026-11-21).
+>
+> **How the published version differs from the step-by-step below** (learned while publishing):
+> Railway's "Generate Template from Project" keeps only variables that contain `${{...}}`
+> (secrets and references) and drops plain values, which would make users fill them in.
+> So the published template has **no plain-value variables**:
+> - `LiteLLM` start command carries the defaults:
+>   `/bin/sh -c "export NUM_WORKERS=${NUM_WORKERS:-1} UI_USERNAME=${UI_USERNAME:-admin} STORE_MODEL_IN_DB=${STORE_MODEL_IN_DB:-True} REDIS_PORT=${REDIS_PORT:-6379} LITELLM_MODE=${LITELLM_MODE:-PRODUCTION} LITELLM_LOG=${LITELLM_LOG:-ERROR} NO_DOCS=${NO_DOCS:-True} ROOT_REDIRECT_URL=${ROOT_REDIRECT_URL:-/ui}; exec /app/docker/prod_entrypoint.sh --port ${PORT:-8080}"`
+> - No `PORT` variable: Railway injects `PORT=8080`; the domain targets port **8080** and the healthcheck uses it.
+> - `Postgres` is a plain image service `postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f`
+>   with volume at `/var/lib/postgresql` (so the default `PGDATA` is a subfolder), `POSTGRES_PASSWORD=${{secret(32, ALNUM)}}`
+>   and `DATABASE_URL=postgresql://postgres:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/postgres`.
+> - Verified by deploying the template itself (`railway deploy -t Z4q02c`, the draft code before publishing) into an empty project with zero inputs: all services SUCCESS, readiness healthy, auth and virtual keys work.
+
 ---
 
 ## 0. Pinned versions
