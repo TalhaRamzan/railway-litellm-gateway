@@ -1,0 +1,109 @@
+# LiteLLM AI Gateway - local stack that mirrors the Railway template.
+#
+# This file is for LOCAL TESTING ONLY. On Railway, the same three services are
+# created by the template (see railway-template.md). Images, start commands,
+# variables and healthchecks here are kept identical to the Railway setup so a
+# local run is a meaningful pre-flight check.
+#
+# Usage:
+#   cp .env.example .env      # then fill in the four required secrets
+#   docker compose up -d
+#   open http://localhost:4000/ui   (login: admin / $UI_PASSWORD)
+#
+# Pinned versions (keep in sync with railway-template.md and README.md):
+#   LiteLLM  v1.108.13 (LTS line)  ghcr.io/berriai/litellm
+#   Postgres 17.11                  ghcr.io/railwayapp-templates/postgres-ssl (same image Railway uses)
+#   Redis    8.6.8                  docker.io/library/redis
+
+name: litellm-gateway
+
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65
+    # Same as the Railway "Custom Start Command": listen on $PORT, keep the
+    # upstream entrypoint script. ($$ escapes $ so the container shell expands it.)
+    entrypoint: ["/bin/sh", "-c", "exec /app/docker/prod_entrypoint.sh --port \"$${PORT:-4000}\""]
+    command: []
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4000:4000"   # bound to localhost only
+    environment:
+      PORT: "4000"
+      NUM_WORKERS: "1"
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY in .env}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set LITELLM_SALT_KEY in .env}
+      UI_USERNAME: ${UI_USERNAME:-admin}
+      UI_PASSWORD: ${UI_PASSWORD:?set UI_PASSWORD in .env}
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/railway
+      STORE_MODEL_IN_DB: "True"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+      LITELLM_MODE: PRODUCTION
+      LITELLM_LOG: ${LITELLM_LOG:-ERROR}
+      NO_DOCS: "True"
+      ROOT_REDIRECT_URL: /ui
+      PROXY_BASE_URL: ${PROXY_BASE_URL:-http://localhost:4000}
+      # Optional provider keys. Usually you add providers in the Admin UI instead
+      # (Models -> Add Model); they are then stored encrypted with LITELLM_SALT_KEY.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # Same path Railway uses as its deploy healthcheck. Unauthenticated, no LLM calls.
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/readiness', timeout=5)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+
+  postgres:
+    image: ghcr.io/railwayapp-templates/postgres-ssl:17.11@sha256:5e806d28c18198f933d25e79989470a47a938f465bf0634e030b416961b3463e
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: railway
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d railway"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+  redis:
+    image: redis:8.6.8@sha256:8b30009c0de4fdb3fb67deb8afab050fe454e9b233c6a2c142ec34fcc51fa7f5
+    restart: unless-stopped
+    # Same as the Railway "Custom Start Command": password protected, no
+    # persistence (Redis only holds coordination counters/cache), capped memory.
+    entrypoint: ["/bin/sh", "-c", "exec docker-entrypoint.sh redis-server --requirepass \"$$REDIS_PASSWORD\" --save '' --appendonly no --maxmemory 64mb --maxmemory-policy allkeys-lru"]
+    command: []
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+volumes:
+  postgres_data:

@@ -1,0 +1,22 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data / dumps
+*.dump
+*.sql
+*.sql.gz
+backups/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Python (validation scripts)
+__pycache__/
+*.pyc
+.venv/
