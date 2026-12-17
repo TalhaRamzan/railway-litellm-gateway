@@ -14,7 +14,7 @@ with Railway Postgres and Redis.
 
 | | |
 |---|---|
-| LiteLLM version | **v1.108.13** (LTS line), image pinned by digest |
+| LiteLLM version | **v1.108.32** (LTS line), image pinned by digest |
 | Services | `LiteLLM` (public) + `Postgres` (volume) + `Redis` (no volume) |
 | Typical cost | **~$9-14 / month** of Railway usage at light traffic (see below) |
 | Inputs needed | None. All secrets are generated on deploy. |
@@ -24,7 +24,7 @@ with Railway Postgres and Redis.
 ## What you get
 
 - **Pinned, signed upstream image**:
-  `ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f...dd8a65`. No PyPI
+  `ghcr.io/berriai/litellm:v1.108.32@sha256:82cf850e...1ce735`. No PyPI
   install, no custom build, no wrapper script. The image cannot change under
   you, even if a tag is re-pointed upstream.
 - **Separate Admin UI password.** The UI login uses `UI_PASSWORD`; the API
@@ -57,7 +57,7 @@ with Railway Postgres and Redis.
 
 | Service | Image | Public | Storage | Purpose |
 |---|---|---|---|---|
-| `LiteLLM` | `ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65` | Yes (HTTPS) | none (stateless) | Proxy API + Admin UI at `/ui` |
+| `LiteLLM` | `ghcr.io/berriai/litellm:v1.108.32@sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735` | Yes (HTTPS) | none (stateless) | Proxy API + Admin UI at `/ui` |
 | `Postgres` | `postgres:17.11@sha256:ff87138949ad9a46f32ff23bd6852b52ce024a13dffe9b4087be98292cdd3b4f` | No | Railway volume at `/var/lib/postgresql` | Keys, users, teams, models, spend logs |
 | `Redis` | `redis:8.6.8@sha256:8b30009c0de4fdb3fb67deb8afab050fe454e9b233c6a2c142ec34fcc51fa7f5` | No | none (in-memory, 64 MB cap) | Cross-worker/replica coordination: spend counters, budget windows, rate limits, job locks |
 
@@ -194,7 +194,7 @@ estimates, not measurements; check **Project -> Usage** after a few days.
     [LiteLLM security blog index](https://docs.litellm.ai/blog/tags/security).
   - **What this template does about it**: it deploys only the official
     image, pinned by immutable digest (never a floating tag), at a version
-    released after both incidents (v1.108.13) whose signature exists in the
+    released after both incidents (v1.108.32, Dec 2026 security patch) whose cosign signature is verified in the
     registry. It never runs `pip install litellm`. Version bumps wait a few
     days after an upstream release and check the LiteLLM security blog
     first.

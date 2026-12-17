@@ -11,7 +11,7 @@
 #   open http://localhost:4000/ui   (login: admin / $UI_PASSWORD)
 #
 # Pinned versions (keep in sync with railway-template.md and README.md):
-#   LiteLLM  v1.108.13 (LTS line)  ghcr.io/berriai/litellm
+#   LiteLLM  v1.108.32 (LTS line)  ghcr.io/berriai/litellm
 #   Postgres 17.11                  ghcr.io/railwayapp-templates/postgres-ssl (same image Railway uses)
 #   Redis    8.6.8                  docker.io/library/redis
 
@@ -19,7 +19,7 @@ name: litellm-gateway
 
 services:
   litellm:
-    image: ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65
+    image: ghcr.io/berriai/litellm:v1.108.32@sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735
     # Same as the Railway "Custom Start Command": listen on $PORT, keep the
     # upstream entrypoint script. ($$ escapes $ so the container shell expands it.)
     entrypoint: ["/bin/sh", "-c", "exec /app/docker/prod_entrypoint.sh --port \"$${PORT:-4000}\""]

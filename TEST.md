@@ -171,3 +171,12 @@ Not yet verified (needs a real run)
 - Measured RAM on Railway (idle): LiteLLM ~700 MB, Postgres ~133 MB, Redis ~8 MB → ~0.84 GB ≈ $8–9/month RAM.
 - Note: `/cache/ping` returns "Cache not initialized": expected, response caching is off; Redis is used for router/rate-limit coordination. No Redis connection errors in logs. (Not checked from inside Redis: `railway ssh` needs SSH keys on the account.)
 - Note for template composer: service settings (start command, healthcheck) set after the first deploy only apply after a redeploy; in the composer they are set before the first deploy, so this does not affect users.
+
+## Upgrade log 2026-12-17: v1.108.13 -> v1.108.32
+
+- v1.108.31 was the planned bump, but 5 high advisories (published 2026-12-16: pass-through auth, MCP tool access,
+  SSRF via Langfuse host / SAP key) are patched only in 1.108.32 / 1.114.0, so we took v1.108.32 (LTS, 2026-12-16)
+  despite the 3-4 day wait rule: the old pin is affected too.
+- `ghcr.io/berriai/litellm:v1.108.32` -> `sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735`
+- cosign verify (identity BerriAI/project-releaser release.yml@refs/heads/main, issuer GitHub Actions): PASS
+- Local: liveliness alive, readiness healthy (db connected), /key/generate OK, /ui 200: PASS

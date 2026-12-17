@@ -26,7 +26,7 @@ Last verified: 2026-11-21 (image digests checked against the registries on that 
 
 | Service | Image (paste into "Source image") | Version notes |
 |---|---|---|
-| `LiteLLM` | `ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65` | Upstream LTS line 1.108, released 2026-11-20. Multi-arch index (linux/amd64 + linux/arm64), cosign-signed. |
+| `LiteLLM` | `ghcr.io/berriai/litellm:v1.108.32@sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735` | Upstream LTS line 1.108, released 2026-11-20. Multi-arch index (linux/amd64 + linux/arm64), cosign-signed. |
 | `Postgres` | `ghcr.io/railwayapp-templates/postgres-ssl:17.11@sha256:5e806d28c18198f933d25e79989470a47a938f465bf0634e030b416961b3463e` | Railway's own Postgres image, major 17. |
 | `Redis` | `redis:8.6.8@sha256:8b30009c0de4fdb3fb67deb8afab050fe454e9b233c6a2c142ec34fcc51fa7f5` | Official Docker Hub image. |
 
@@ -85,7 +85,7 @@ counters and cache here; nothing in it needs to survive a restart.
 ## 3. LiteLLM service
 
 1. **+ Add** -> **Docker Image** ->
-   `ghcr.io/berriai/litellm:v1.108.13@sha256:65a9631f79329779a3371f4bdf185c3a4a93653254743b8722c5cbd9b9dd8a65`
+   `ghcr.io/berriai/litellm:v1.108.32@sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735`
 2. Rename the service to `LiteLLM`.
 3. **Variables** (copy names and values exactly):
 
@@ -175,7 +175,7 @@ counters and cache here; nothing in it needs to survive a restart.
 2. Resolve its digest (no Docker needed):
 
    ```sh
-   TAG=v1.108.13   # new tag
+   TAG=v1.108.32   # new tag
    TOKEN=$(curl -s "https://ghcr.io/token?scope=repository:berriai/litellm:pull" | python3 -c 'import json,sys;print(json.load(sys.stdin)["token"])')
    curl -sI -H "Authorization: Bearer $TOKEN" \
      -H "Accept: application/vnd.oci.image.index.v1+json" \
