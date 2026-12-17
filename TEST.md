@@ -180,3 +180,4 @@ Not yet verified (needs a real run)
 - `ghcr.io/berriai/litellm:v1.108.32` -> `sha256:82cf850efed986f1ccef9a0b1d4c05b142636a33c13fca14e740fe7d0e1ce735`
 - cosign verify (identity BerriAI/project-releaser release.yml@refs/heads/main, issuer GitHub Actions): PASS
 - Local: liveliness alive, readiness healthy (db connected), /key/generate OK, /ui 200: PASS
+- Live template image switched in the composer (API shows v1.108.32 digest); description updated; template deploy test in an empty project: LiteLLM/Postgres/Redis SUCCESS, /health/liveliness alive; test project deleted. PASS
